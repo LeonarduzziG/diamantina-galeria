@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-id="th-modified">Diamantina — Galería</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose: #C94F7C;
+  --rose-light: #F5D6E6;
+  --rose-dark: #8C2F54;
+  --rose-pale: #FDF0F6;
+  --ink: #1A1118;
+  --ink-mid: #5A4558;
+  --ink-light: #A090A0;
+  --surface: #FEFBFD;
+  --surface-2: #F7F0F5;
+  --border: rgba(180,120,160,0.18);
+  --border-strong: rgba(180,120,160,0.35);
+  --radius: 12px;
+  --radius-sm: 7px;
+  --tr: 0.22s cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:var(--ink);padding:2rem 1.5rem;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.brand-name{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:#fff;letter-spacing:2px;text-transform:uppercase;line-height:1.1}
+.brand-sub{font-size:10px;color:var(--rose-light);letter-spacing:3px;text-transform:uppercase;margin-top:4px;opacity:0.7;margin-bottom:2.5rem}
+.nav-label{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-light);margin-bottom:8px;margin-top:1.5rem;opacity:0.6}
+.cat-nav{display:flex;flex-direction:column;gap:2px}
+.cat-btn{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:var(--radius-sm);border:none;background:transparent;color:rgba(255,255,255,0.55);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:var(--tr);text-align:left;width:100%}
+.cat-btn:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.9)}
+.cat-btn.active{background:var(--rose);color:#fff;font-weight:500}
+.cat-count{font-size:11px;background:rgba(255,255,255,0.12);padding:1px 7px;border-radius:999px;opacity:0.7}
+.cat-btn.active .cat-count{background:rgba(255,255,255,0.25);opacity:1}
+.sidebar-stats{margin-top:auto;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.08)}
+.s-stat{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;color:rgba(255,255,255,0.4)}
+.s-stat strong{color:rgba(255,255,255,0.75);font-weight:500}
+.user-row{display:flex;align-items:center;gap:8px;margin-top:1rem;padding:8px 10px;background:rgba(255,255,255,0.06);border-radius:var(--radius-sm)}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--rose);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#fff;flex-shrink:0}
+.user-name{font-size:12px;color:rgba(255,255,255,0.7);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-edit{font-size:11px;color:var(--rose-light);cursor:pointer;opacity:0.7;background:none;border:none;padding:0;transition:opacity var(--tr)}
+.user-edit:hover{opacity:1}
+
+.main{margin-left:220px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(254,251,253,0.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.85rem 2rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-light);font-size:14px;pointer-events:none}
+.search-wrap input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-2);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;transition:var(--tr)}
+.search-wrap input:focus{border-color:var(--rose);background:#fff}
+.search-wrap input::placeholder{color:var(--ink-light)}
+.tb-select{padding:7px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;cursor:pointer}
+.view-toggle{display:flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface-2)}
+.vt-btn{padding:7px 11px;border:none;background:transparent;color:var(--ink-light);cursor:pointer;font-size:14px;transition:var(--tr)}
+.vt-btn.active{background:var(--ink);color:#fff}
+.sync-pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-mid);padding:6px 12px;background:var(--surface-2);border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#639922;flex-shrink:0;transition:background 0.3s}
+.sync-dot.loading{background:#BA7517;animation:pulse 1s infinite}
+.sync-dot.error{background:#E24B4A}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.content{padding:2rem;flex:1}
+.upload-zone{border:1.5px dashed var(--border-strong);border-radius:var(--radius);padding:2rem;text-align:center;cursor:pointer;transition:var(--tr);background:var(--rose-pale);margin-bottom:2rem}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--rose);background:var(--rose-light)}
+.upload-icon{font-size:32px;margin-bottom:10px;color:var(--rose)}
+.upload-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--ink);margin-bottom:4px}
+.upload-hint{font-size:13px;color:var(--ink-mid)}
+.upload-hint strong{color:var(--rose);font-weight:500}
+#file-input{display:none}
+.gallery-header{display:flex;align-items:baseline;gap:10px;margin-bottom:1.25rem}
+.gallery-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;font-style:italic;color:var(--ink)}
+.gallery-count{font-size:13px;color:var(--ink-light)}
+
+.grid{display:grid;gap:16px}
+.grid.g5{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.photo-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:var(--tr)}
+.photo-card:hover{border-color:var(--rose);transform:translateY(-2px);box-shadow:0 8px 32px rgba(201,79,124,0.12)}
+.photo-thumb{aspect-ratio:3/4;overflow:hidden;background:var(--surface-2);position:relative}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s ease}
+.photo-card:hover .photo-thumb img{transform:scale(1.04)}
+.badge-cat{position:absolute;top:10px;left:10px;background:rgba(26,17,24,0.72);color:#fff;font-size:10px;font-weight:500;padding:3px 9px;border-radius:999px}
+.badge-new{position:absolute;top:10px;right:10px;background:var(--rose);color:#fff;font-size:9px;font-weight:500;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:1px}
+.badge-by{position:absolute;bottom:10px;right:10px;background:rgba(26,17,24,0.55);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px}
+.card-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity var(--tr);background:rgba(26,17,24,0.35)}
+.photo-card:hover .card-overlay{opacity:1}
+.ov-btn{padding:8px 14px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.12);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:var(--tr)}
+.ov-btn:hover{background:rgba(255,255,255,0.28)}
+.ov-btn.danger:hover{background:rgba(226,75,74,0.5);border-color:rgba(226,75,74,0.6)}
+.card-body{padding:10px 12px;border-top:1px solid var(--border)}
+.card-name{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:11px;color:var(--ink-light);margin-top:3px}
+
+.list-view{display:flex;flex-direction:column;gap:8px}
+.list-item{display:flex;align-items:center;gap:14px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);transition:var(--tr)}
+.list-item:hover{border-color:var(--rose)}
+.list-thumb{width:56px;height:56px;object-fit:cover;border-radius:6px;flex-shrink:0;cursor:pointer}
+.list-info{flex:1;min-width:0}
+.list-name{font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-meta{font-size:12px;color:var(--ink-light);margin-top:2px}
+.list-actions{display:flex;gap:6px;flex-shrink:0}
+.list-btn{padding:5px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:transparent;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--ink-mid);cursor:pointer;transition:var(--tr)}
+.list-btn:hover{border-color:var(--rose);color:var(--rose)}
+.list-btn.danger:hover{border-color:#E24B4A;color:#E24B4A}
+
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--ink-light)}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:0.3}
+.empty-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;font-style:italic;color:var(--ink-mid);margin-bottom:6px}
+.empty-sub{font-size:13px}
+
+.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.skel-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.skel-thumb{aspect-ratio:3/4;background:linear-gradient(90deg,var(--surface-2) 25%,#ede8ec 50%,var(--surface-2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+.skel-body{padding:10px 12px}
+.skel-line{height:11px;background:var(--surface-2);border-radius:4px;margin-bottom:6px;animation:shimmer 1.4s infinite}
+.skel-line.short{width:55%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.lightbox{display:none;position:fixed;inset:0;background:rgba(12,8,11,0.93);z-index:999;align-items:center;justify-content:center;padding:2rem}
+.lightbox.open{display:flex}
+.lb-inner{display:flex;gap:2rem;align-items:center;max-width:1000px;width:100%}
+.lb-img-wrap{flex:1;display:flex;align-items:center;justify-content:center;max-height:80vh}
+.lb-img-wrap img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:var(--radius)}
+.lb-panel{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:16px}
+.lb-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;font-style:italic;color:#fff;line-height:1.2}
+.lb-meta{font-size:13px;color:rgba(255,255,255,0.45)}
+.lb-meta span{display:block;margin-bottom:4px}
+.lb-cat{display:inline-block;background:var(--rose);color:#fff;font-size:11px;font-weight:500;padding:4px 12px;border-radius:999px;margin-bottom:8px}
+.lb-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.lb-btn{padding:10px 18px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:var(--tr);text-align:center;border:none}
+.lb-btn.primary{background:var(--rose);color:#fff}
+.lb-btn.primary:hover{background:var(--rose-dark)}
+.lb-btn.del{background:rgba(226,75,74,0.15);color:#F09595;border:1px solid rgba(226,75,74,0.3)}
+.lb-btn.del:hover{background:rgba(226,75,74,0.3)}
+.lb-btn.sec{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.15)}
+.lb-btn.sec:hover{background:rgba(255,255,255,0.18)}
+.lb-close{position:fixed;top:20px;right:24px;background:none;border:none;color:rgba(255,255,255,0.5);font-size:24px;cursor:pointer;transition:var(--tr);z-index:1000}
+.lb-close:hover{color:#fff}
+
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(12,8,11,0.65);z-index:500;align-items:center;justify-content:center;padding:2rem}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius);max-width:460px;width:100%;padding:1.75rem;box-shadow:0 32px 80px rgba(0,0,0,0.25);animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-preview{width:100%;height:200px;object-fit:contain;background:var(--surface-2);border-radius:var(--radius-sm);margin-bottom:1rem;display:block}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--ink);margin-bottom:1rem}
+.progress-info{font-size:12px;color:var(--ink-light);margin-bottom:10px;text-align:center;font-style:italic}
+.form-field{margin-bottom:12px}
+.form-label{display:block;font-size:11px;font-weight:500;color:var(--ink-mid);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.form-input,.form-select{width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--surface-2);outline:none;transition:var(--tr)}
+.form-input:focus,.form-select:focus{border-color:var(--rose);background:#fff}
+.progress-bar-wrap{width:100%;height:5px;background:var(--surface-2);border-radius:3px;margin-bottom:12px;overflow:hidden;display:none}
+.progress-bar{height:100%;background:var(--rose);border-radius:3px;width:0%;transition:width 0.3s ease}
+.modal-actions{display:flex;gap:10px;margin-top:1.25rem}
+.mod-btn{flex:1;padding:10px;background:var(--rose);border:none;border-radius:var(--radius-sm);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:var(--tr)}
+.mod-btn:hover{background:var(--rose-dark)}
+.mod-btn:disabled{background:var(--surface-2);color:var(--ink-light);cursor:not-allowed}
+.mod-btn-cancel{padding:10px 18px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink-mid);cursor:pointer;transition:var(--tr)}
+.mod-btn-cancel:hover{border-color:var(--rose);color:var(--rose)}
+
+.compress-note{font-size:11px;color:var(--ink-light);text-align:center;margin-top:6px;font-style:italic}
+
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--ink);color:#fff;padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;z-index:9999;transform:translateY(80px);opacity:0;transition:all 0.3s ease;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid #639922}
+.toast.error{border-left:3px solid #E24B4A}
+.toast.info{border-left:3px solid #378ADD}
+
+@media(max-width:768px){
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;flex-wrap:wrap;align-items:center;padding:1rem;gap:8px}
+  .brand-sub{margin-bottom:0}
+  .cat-nav{flex-direction:row;flex-wrap:wrap}
+  .cat-btn{padding:5px 10px;font-size:12px}
+  .nav-label,.sidebar-stats{display:none}
+  .main{margin-left:0}
+  .topbar{padding:0.75rem 1rem}
+  .content{padding:1rem}
+  .lb-inner{flex-direction:column}
+  .lb-panel{width:100%}
+}
+</style>
+<meta property="og:title" content="Diamantina — Galería" data-id="th-modified" ><meta name="description" content="diamantina-galeria-realtime" data-id="th-modified" ><meta property="og:description" content="diamantina-galeria-realtime" data-id="th-modified" ><meta property="og:image" content="https://tiiny.host/assets/logo-purple-bg.png" data-id="th-modified" ><meta property="og:url" content="https://blush-polly-1.tiiny.site/" data-id="th-modified" ><meta property="og:type" content="website" data-id="th-modified" ><script defer data-domain="blush-polly-1.tiiny.site" src="https://analytics.tiiny.site/js/plausible.js"></script><script type="text/javascript" src="https://tiiny.host/ad-script.js"></script></head>
+<body>
+
+<div class="sidebar">
+  <div class="brand-name">Diamantina</div>
+  <div class="brand-sub">Galería interna</div>
+  <div class="nav-label">Categorías</div>
+  <div class="cat-nav" id="cat-nav"></div>
+  <div class="sidebar-stats">
+    <div class="s-stat"><span>Total</span><strong id="st-total">0</strong></div>
+    <div class="s-stat"><span>Esta semana</span><strong id="st-week">0</strong></div>
+    <div class="s-stat"><span>Tops</span><strong id="st-tops">0</strong></div>
+    <div class="s-stat"><span>Conjuntos</span><strong id="st-conjuntos">0</strong></div>
+    <div class="s-stat"><span>Bodys</span><strong id="st-bodys">0</strong></div>
+    <div class="s-stat"><span>Babydoll</span><strong id="st-babydoll">0</strong></div>
+    <div class="s-stat"><span>Colaless</span><strong id="st-colaless">0</strong></div>
+    <div class="s-stat"><span>Bikinis</span><strong id="st-bikinis">0</strong></div>
+    <div style="height:12px"></div>
+    <div class="user-row">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <span class="user-name" id="user-name-display">Sin nombre</span>
+      <button class="user-edit" id="user-edit-btn" title="Cerrar sesión">⏻</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search" placeholder="Buscar por nombre...">
+    </div>
+    <select class="tb-select" id="sort-select">
+      <option value="recent">Más recientes</option>
+      <option value="oldest">Más antiguos</option>
+      <option value="name">Nombre A–Z</option>
+    </select>
+    <div class="view-toggle">
+      <button class="vt-btn active" id="v5">⊞</button>
+      <button class="vt-btn" id="v3">⊟</button>
+      <button class="vt-btn" id="vl">≡</button>
+    </div>
+    <div class="sync-pill">
+      <div class="sync-dot loading" id="sync-dot"></div>
+      <span id="sync-text">Conectando...</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="upload-zone" id="upload-zone">
+      <div class="upload-icon">✦</div>
+      <div class="upload-title">Subir fotos</div>
+      <div class="upload-hint">Arrastrá imágenes acá o <strong>hacé click para seleccionar</strong></div>
+      <div class="upload-hint" style="font-size:12px;margin-top:4px;opacity:0.7">JPG, PNG, WEBP — podés subir varias a la vez</div>
+      <input type="file" id="file-input" accept="image/*" multiple>
+    </div>
+
+    <div class="gallery-header">
+      <div class="gallery-title" id="gallery-title">Todas las fotos</div>
+      <div class="gallery-count" id="gallery-count"></div>
+    </div>
+
+    <div id="gallery">
+      <div class="skel-grid">
+        <div class="skel-card"><div class="skel-thumb"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
+        <div class="skel-card"><div class="skel-thumb"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
+        <div class="skel-card"><div class="skel-thumb"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
+        <div class="skel-card"><div class="skel-thumb"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lb-close">✕</button>
+  <div class="lb-inner">
+    <div class="lb-img-wrap"><img id="lb-img" src="" alt=""></div>
+    <div class="lb-panel">
+      <div>
+        <div class="lb-cat" id="lb-cat"></div>
+        <div class="lb-name" id="lb-name"></div>
+        <div class="lb-meta">
+          <span id="lb-date"></span>
+          <span id="lb-by"></span>
+        </div>
+      </div>
+      <div class="lb-actions">
+        <button class="lb-btn primary" id="lb-dl">↓ Descargar foto</button>
+        <button class="lb-btn del" id="lb-del">✕ Eliminar</button>
+        <button class="lb-btn sec" id="lb-close2">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-backdrop" id="upload-modal">
+  <div class="modal">
+    <img class="modal-preview" id="modal-preview" src="" alt="">
+    <div class="modal-title">Agregar foto</div>
+    <div class="progress-info" id="progress-info"></div>
+    <div class="progress-bar-wrap" id="prog-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+    <div class="form-field">
+      <label class="form-label">Nombre del producto</label>
+      <input type="text" class="form-input" id="modal-name" placeholder="ej: Body Andressa negro">
+    </div>
+    <div class="form-field">
+      <label class="form-label">Categoría</label>
+      <select class="form-select" id="modal-cat">
+        <option value="Tops">Tops</option>
+        <option value="Conjuntos">Conjuntos</option>
+        <option value="Bodys">Bodys</option>
+        <option value="Babydoll">Babydoll</option>
+        <option value="Colaless">Colaless</option>
+        <option value="Bikinis">Bikinis</option>
+      </select>
+    </div>
+    <div class="compress-note" id="compress-note"></div>
+    <div class="modal-actions">
+      <button class="mod-btn-cancel" id="modal-skip">Saltar</button>
+      <button class="mod-btn" id="modal-save">Guardar en la nube ✦</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCXo5jS4mvu4Gf5BtF4IBrup9DBf7CgEzQ",
+  authDomain: "diamantina-galeria.firebaseapp.com",
+  databaseURL: "https://diamantina-galeria-default-rtdb.firebaseio.com",
+  projectId: "diamantina-galeria",
+  storageBucket: "diamantina-galeria.firebasestorage.app",
+  messagingSenderId: "51560206259",
+  appId: "1:51560206259:web:b47d34c97e26211e1b85c6"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+// ── LOGIN SCREEN ──
+const loginScreen = document.createElement('div');
+loginScreen.id = 'login-screen';
+loginScreen.style.cssText = 'position:fixed;inset:0;background:var(--surface);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:1.5rem';
+loginScreen.innerHTML = `
+  <div style="text-align:center">
+    <div style="font-family:Cormorant Garamond,serif;font-size:38px;font-weight:300;letter-spacing:3px;color:var(--ink)">DIAMANTINA</div>
+    <div style="font-size:11px;color:var(--ink-light);letter-spacing:3px;text-transform:uppercase;margin-top:4px">Galería privada</div>
+  </div>
+  <button id="google-login-btn" style="display:flex;align-items:center;gap:12px;padding:12px 28px;background:#fff;border:1.5px solid var(--border-strong);border-radius:999px;font-family:DM Sans,sans-serif;font-size:14px;color:var(--ink);cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,0.08);transition:box-shadow 0.2s">
+    <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    Ingresar con Google
+  </button>
+  <div id="login-error" style="font-size:12px;color:#E24B4A;display:none"></div>
+`;
+document.body.appendChild(loginScreen);
+
+document.getElementById('google-login-btn').addEventListener('click', async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch(e) {
+    const errEl = document.getElementById('login-error');
+    errEl.textContent = 'Error al ingresar. Intentá de nuevo.';
+    errEl.style.display = 'block';
+  }
+});
+
+// ── AUTH STATE ──
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    loginScreen.style.display = 'none';
+    myName = user.displayName || user.email.split('@')[0];
+    localStorage.setItem('diamantina_user', myName);
+    renderUser();
+    // Update user row with Google photo
+    const avatar = document.getElementById('user-avatar');
+    if (user.photoURL) {
+      avatar.style.background = 'none';
+      avatar.innerHTML = `<img src="${user.photoURL}" style="width:28px;height:28px;border-radius:50%;object-fit:cover">`;
+    } else {
+      avatar.textContent = myName.charAt(0).toUpperCase();
+    }
+    startListener();
+  } else {
+    loginScreen.style.display = 'flex';
+  }
+});
+
+const CATS = ['Todas','Tops','Conjuntos','Bodys','Babydoll','Colaless','Bikinis'];
+const MAX_SIZE = 800; // max px dimension before compressing
+let photos = [];
+let activeCat = 'Todas';
+let viewMode = 'g5';
+let myName = '';
+let lbCurrentId = null;
+let pendingQueue = [];
+let pendingIdx = 0;
+
+// ── SYNC STATUS ──
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot' + (state === 'loading' ? ' loading' : state === 'error' ? ' error' : '');
+  document.getElementById('sync-text').textContent = msg;
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── USER ──
+function loadUser() {
+  myName = localStorage.getItem('diamantina_user') || '';
+  renderUser();
+}
+function renderUser() {
+  document.getElementById('user-avatar').textContent = myName.charAt(0).toUpperCase();
+  document.getElementById('user-name-display').textContent = myName;
+}
+document.getElementById('user-edit-btn').addEventListener('click', async () => {
+  await signOut(auth);
+  showToast('Sesión cerrada');
+});
+
+// ── HELPERS ──
+function isRecent(ts) { return Date.now() - ts < 7*24*3600*1000; }
+function fmtDate(ts) { return new Date(ts).toLocaleDateString('es-AR', {day:'2-digit',month:'short',year:'numeric'}); }
+
+// ── IMAGE COMPRESSION ──
+function compressImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > MAX_SIZE || h > MAX_SIZE) {
+          if (w > h) { h = Math.round(h * MAX_SIZE / w); w = MAX_SIZE; }
+          else { w = Math.round(w * MAX_SIZE / h); h = MAX_SIZE; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.75);
+        resolve({ dataUrl: compressed, origW: img.width, origH: img.height, newW: w, newH: h });
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── REALTIME LISTENER ──
+function startListener() {
+  setSyncStatus('loading', 'Conectando...');
+  const photosRef = ref(db, 'photos');
+  onValue(photosRef, (snapshot) => {
+    const data = snapshot.val();
+    photos = data
+      ? Object.entries(data).map(([id, val]) => ({ id, ...val })).sort((a,b) => b.ts - a.ts)
+      : [];
+    setSyncStatus('ok', photos.length + ' foto' + (photos.length !== 1 ? 's' : '') + ' en la nube');
+    renderSidebar();
+    renderGallery();
+  }, (err) => {
+    setSyncStatus('error', 'Error de conexión');
+    showToast('Error al conectar con Firebase', 'error');
+    console.error(err);
+  });
+}
+
+// ── RENDER SIDEBAR ──
+function renderSidebar() {
+  const nav = document.getElementById('cat-nav');
+  nav.innerHTML = CATS.map(c => {
+    const cnt = c === 'Todas' ? photos.length : photos.filter(p => p.cat === c).length;
+    return `<button class="cat-btn${c === activeCat ? ' active' : ''}" data-cat="${c}">
+      ${c} <span class="cat-count">${cnt}</span>
+    </button>`;
+  }).join('');
+  nav.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
+    activeCat = b.dataset.cat; renderSidebar(); renderGallery();
+  }));
+  document.getElementById('st-total').textContent = photos.length;
+  document.getElementById('st-week').textContent = photos.filter(p => isRecent(p.ts)).length;
+  ['tops','conjuntos','bodys','babydoll','colaless','bikinis'].forEach(c => {
+    const el = document.getElementById('st-' + c);
+    if (el) el.textContent = photos.filter(p => p.cat.toLowerCase() === c).length;
+  });
+}
+
+// ── RENDER GALLERY ──
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const sort = document.getElementById('sort-select').value;
+  let list = photos.filter(p =>
+    (activeCat === 'Todas' || p.cat === activeCat) && (!q || p.name.toLowerCase().includes(q))
+  );
+  if (sort === 'recent') list.sort((a,b) => b.ts - a.ts);
+  else if (sort === 'oldest') list.sort((a,b) => a.ts - b.ts);
+  else list.sort((a,b) => a.name.localeCompare(b.name));
+  return list;
+}
+
+function renderGallery() {
+  const list = getFiltered();
+  const el = document.getElementById('gallery');
+  document.getElementById('gallery-title').textContent = activeCat === 'Todas' ? 'Todas las fotos' : activeCat;
+  document.getElementById('gallery-count').textContent = list.length + ' foto' + (list.length !== 1 ? 's' : '');
+
+  if (!list.length) {
+    el.className = '';
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">✦</div>
+      <div class="empty-title">${photos.length ? 'Sin resultados' : 'Aún no hay fotos'}</div>
+      <div class="empty-sub">${photos.length ? 'Probá otra categoría o búsqueda' : 'Subí la primera foto de Diamantina'}</div>
+    </div>`;
+    return;
+  }
+
+  if (viewMode === 'list') {
+    el.className = 'list-view';
+    el.innerHTML = list.map(p => `
+      <div class="list-item">
+        <img class="list-thumb" src="${p.src}" alt="${p.name}" onclick="openLB('${p.id}')">
+        <div class="list-info">
+          <div class="list-name">${p.name}</div>
+          <div class="list-meta">${p.cat} · ${fmtDate(p.ts)}${p.uploadedBy ? ' · ' + p.uploadedBy : ''}${isRecent(p.ts) ? ' · <span style="color:var(--rose);font-weight:500">Nueva</span>' : ''}</div>
+        </div>
+        <div class="list-actions">
+          <button class="list-btn" onclick="openLB('${p.id}')">Ver</button>
+          <button class="list-btn" onclick="dlPhoto('${p.id}')">↓</button>
+          <button class="list-btn danger" onclick="delPhoto('${p.id}')">✕</button>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    el.className = 'grid ' + viewMode;
+    el.innerHTML = list.map(p => `
+      <div class="photo-card" data-id="${p.id}">
+        <div class="photo-thumb">
+          <img src="${p.src}" alt="${p.name}" loading="lazy">
+          <span class="badge-cat">${p.cat}</span>
+          ${isRecent(p.ts) ? '<span class="badge-new">Nueva</span>' : ''}
+          ${p.uploadedBy ? `<span class="badge-by">${p.uploadedBy.charAt(0).toUpperCase()}</span>` : ''}
+          <div class="card-overlay">
+            <button class="ov-btn" onclick="event.stopPropagation();openLB('${p.id}')">Ver</button>
+            <button class="ov-btn" onclick="event.stopPropagation();dlPhoto('${p.id}')">↓</button>
+            <button class="ov-btn danger" onclick="event.stopPropagation();delPhoto('${p.id}')">✕</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${p.name}</div>
+          <div class="card-meta">${fmtDate(p.ts)}${p.uploadedBy ? ' · ' + p.uploadedBy : ''}</div>
+        </div>
+      </div>
+    `).join('');
+    el.querySelectorAll('.photo-card').forEach(card => {
+      card.addEventListener('click', () => openLB(card.dataset.id));
+    });
+  }
+}
+
+// ── LIGHTBOX ──
+window.openLB = function(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p) return;
+  lbCurrentId = id;
+  document.getElementById('lb-img').src = p.src;
+  document.getElementById('lb-name').textContent = p.name;
+  document.getElementById('lb-cat').textContent = p.cat;
+  document.getElementById('lb-date').textContent = fmtDate(p.ts);
+  document.getElementById('lb-by').textContent = p.uploadedBy ? 'Subida por ' + p.uploadedBy : '';
+  document.getElementById('lightbox').classList.add('open');
+};
+['lb-close','lb-close2'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('lightbox').classList.remove('open')));
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target === document.getElementById('lightbox')) document.getElementById('lightbox').classList.remove('open'); });
+document.getElementById('lb-dl').addEventListener('click', () => { if (lbCurrentId) dlPhoto(lbCurrentId); });
+document.getElementById('lb-del').addEventListener('click', () => { if (lbCurrentId) delPhoto(lbCurrentId); });
+
+// ── DOWNLOAD ──
+window.dlPhoto = function(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p) return;
+  const a = document.createElement('a');
+  a.href = p.src;
+  a.download = p.name.replace(/\s+/g,'_') + '.jpg';
+  a.click();
+  showToast('Descargando: ' + p.name);
+};
+
+// ── DELETE ──
+window.delPhoto = async function(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p || !confirm('¿Eliminar "' + p.name + '" para todos?')) return;
+  try {
+    await remove(ref(db, 'photos/' + id));
+    document.getElementById('lightbox').classList.remove('open');
+    showToast('Foto eliminada');
+  } catch(err) {
+    showToast('Error al eliminar', 'error');
+  }
+};
+
+// ── UPLOAD FLOW ──
+function handleFiles(files) {
+  const arr = Array.from(files).filter(f => f.type.startsWith('image/'));
+  if (!arr.length) return;
+  pendingQueue = arr; pendingIdx = 0;
+  processNext();
+}
+
+async function processNext() {
+  if (pendingIdx >= pendingQueue.length) { pendingQueue = []; pendingIdx = 0; return; }
+  const file = pendingQueue[pendingIdx];
+  showToast('Comprimiendo imagen...', 'info');
+  const { dataUrl, origW, origH, newW, newH } = await compressImage(file);
+  const baseName = file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim();
+  document.getElementById('modal-preview').src = dataUrl;
+  document.getElementById('modal-name').value = baseName;
+  document.getElementById('progress-info').textContent = pendingQueue.length > 1 ? `Foto ${pendingIdx + 1} de ${pendingQueue.length}` : '';
+  const wasCompressed = origW > newW || origH > newH;
+  document.getElementById('compress-note').textContent = wasCompressed
+    ? `Imagen optimizada de ${origW}×${origH} a ${newW}×${newH}px para ahorrar espacio`
+    : '';
+  document.getElementById('prog-wrap').style.display = 'none';
+  document.getElementById('prog-bar').style.width = '0%';
+  const btn = document.getElementById('modal-save');
+  btn.disabled = false; btn.textContent = 'Guardar en la nube ✦';
+  document.getElementById('upload-modal').classList.add('open');
+  btn._dataUrl = dataUrl;
+}
+
+document.getElementById('modal-save').addEventListener('click', async () => {
+  const btn = document.getElementById('modal-save');
+  const dataUrl = btn._dataUrl;
+  const name = document.getElementById('modal-name').value.trim() || pendingQueue[pendingIdx]?.name || 'Sin nombre';
+  const cat = document.getElementById('modal-cat').value;
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  document.getElementById('prog-wrap').style.display = 'block';
+
+  let prog = 0;
+  const interval = setInterval(() => {
+    prog = Math.min(prog + 20, 90);
+    document.getElementById('prog-bar').style.width = prog + '%';
+  }, 150);
+
+  try {
+    await push(ref(db, 'photos'), { name, cat, src: dataUrl, ts: Date.now(), uploadedBy: myName });
+    clearInterval(interval);
+    document.getElementById('prog-bar').style.width = '100%';
+    document.getElementById('upload-modal').classList.remove('open');
+    showToast('"' + name + '" guardada ✦');
+    pendingIdx++;
+    setTimeout(processNext, 200);
+  } catch(err) {
+    clearInterval(interval);
+    btn.disabled = false; btn.textContent = 'Reintentar';
+    showToast('Error: ' + err.message, 'error');
+    console.error(err);
+  }
+});
+
+document.getElementById('modal-skip').addEventListener('click', () => {
+  document.getElementById('upload-modal').classList.remove('open');
+  pendingIdx++; setTimeout(processNext, 150);
+});
+
+document.getElementById('upload-zone').addEventListener('click', () => document.getElementById('file-input').click());
+document.getElementById('file-input').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+document.getElementById('upload-zone').addEventListener('dragover', e => { e.preventDefault(); e.currentTarget.classList.add('drag'); });
+document.getElementById('upload-zone').addEventListener('dragleave', e => e.currentTarget.classList.remove('drag'));
+document.getElementById('upload-zone').addEventListener('drop', e => { e.preventDefault(); e.currentTarget.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+
+['v5','v3','vl'].forEach(id => {
+  document.getElementById(id).addEventListener('click', () => {
+    viewMode = id === 'vl' ? 'list' : id === 'v3' ? 'g3' : 'g5';
+    ['v5','v3','vl'].forEach(x => document.getElementById(x).classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    renderGallery();
+  });
+});
+
+document.getElementById('search').addEventListener('input', renderGallery);
+document.getElementById('sort-select').addEventListener('change', renderGallery);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('upload-modal').classList.remove('open');
+  }
+});
+
+loadUser();
+</script>
+</body>
+</html>
